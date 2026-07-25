@@ -1,47 +1,63 @@
 <script setup lang="ts">
-import { ref, computed } from 'vue'
+import { ref, computed, watch } from 'vue'
 import FlashCard, { type WordItem } from './components/FlashCard.vue'
 
-// Base de données de mots
-const words = ref<WordItem[]>([
+// Clé de stockage dans le navigateur
+const STORAGE_KEY = 'lusitano_words'
+
+// Mots par défaut si le localStorage est vide
+const defaultWords: WordItem[] = [
   { id: 1, french: 'Le cheval', portuguese: 'O cavalo', category: 'Animaux' },
   { id: 2, french: 'Bonjour', portuguese: 'Olá', category: 'Salutations' },
   { id: 3, french: 'S\'il vous plaît', portuguese: 'Por favor', category: 'Politesse' },
   { id: 4, french: 'Merci', portuguese: 'Obrigado', category: 'Politesse' },
-  { id: 5, french: 'Le café', portuguese: 'O café', category: 'Nourriture' },
-  { id: 6, french: 'Le chien', portuguese: 'O cão', category: 'Animaux' },
-  { id: 7, french: 'Au revoir', portuguese: 'Adeus', category: 'Salutations' }
-])
+  { id: 5, french: 'Le café', portuguese: 'O café', category: 'Nourriture' }
+]
 
-// Champs du formulaire d'ajout
+// 1. Initialisation : Récupération des données sauvegardées ou chargement des mots par défaut
+const savedData = localStorage.getItem(STORAGE_KEY)
+const words = ref<WordItem[]>(savedData ? JSON.parse(savedData) : defaultWords)
+
+// 2. Observer (watch) : Sauvegarde automatique dès que le tableau de mots change
+watch(
+  words,
+  (newWords) => {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(newWords))
+  },
+  { deep: true }
+)
+
+// Formulaire
 const newFrench = ref('')
 const newPortuguese = ref('')
 const newCategory = ref('Vocabulaire')
 
-// Champ de recherche
+// Recherche
 const searchQuery = ref('')
 
-// Fonction pour ajouter un nouveau mot
 function addWord() {
   if (!newFrench.value.trim() || !newPortuguese.value.trim()) return
 
   const newWord: WordItem = {
-    id: Date.now(), // Génère un ID unique basé sur le timestamp
+    id: Date.now(),
     french: newFrench.value.trim(),
     portuguese: newPortuguese.value.trim(),
     category: newCategory.value.trim() || 'Vocabulaire'
   }
 
-  // Ajout au début du tableau
   words.value.unshift(newWord)
 
-  // Réinitialisation des champs du formulaire
   newFrench.value = ''
   newPortuguese.value = ''
   newCategory.value = 'Vocabulaire'
 }
 
-// Filtrage réactif
+// Fonction pour supprimer un mot
+function deleteWord(idToDelete: number) {
+  words.value = words.value.filter(item => item.id !== idToDelete)
+}
+
+// Filtrage
 const filteredWords = computed(() => {
   const query = searchQuery.value.toLowerCase().trim()
   
@@ -89,7 +105,7 @@ const filteredWords = computed(() => {
 
     <hr class="separator" />
 
-    <!-- Barre de recherche -->
+    <!-- Recherche -->
     <div class="search-box">
       <input 
         v-model="searchQuery" 
@@ -99,7 +115,7 @@ const filteredWords = computed(() => {
       />
     </div>
 
-    <!-- Affichage des cartes -->
+    <!-- Grille de cartes -->
     <p v-if="filteredWords.length === 0" class="empty-message">
       Aucun mot ne correspond à votre recherche. 🔍
     </p>
@@ -109,6 +125,7 @@ const filteredWords = computed(() => {
         v-for="item in filteredWords" 
         :key="item.id" 
         :word="item" 
+        @delete="deleteWord"
       />
     </div>
   </main>
@@ -132,7 +149,6 @@ const filteredWords = computed(() => {
   margin-top: 0.5rem;
 }
 
-/* Formulaire */
 .add-form {
   background: #f8fafc;
   border: 1px solid #e2e8f0;
@@ -185,7 +201,6 @@ const filteredWords = computed(() => {
   margin: 2rem 0;
 }
 
-/* Recherche & Grille */
 .search-box {
   max-width: 400px;
   margin: 0 auto 2rem auto;
