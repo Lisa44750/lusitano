@@ -1,26 +1,30 @@
 <script setup lang="ts">
 import { ref } from 'vue'
+import FlashCard, { type WordItem } from './components/FlashCard.vue'
 
-// Variable réactive pour gérer l'affichage de la traduction
-const isRevealed = ref(false)
-
-// Fonction pour basculer l'état
-function toggleTranslation() {
-  isRevealed.value = !isRevealed.value
-}
+// Notre base de données de vocabulaire
+const words = ref<WordItem[]>([
+  { id: 1, french: 'Le cheval', portuguese: 'O cavalo', category: 'Animaux' },
+  { id: 2, french: 'Bonjour', portuguese: 'Olá', category: 'Salutations' },
+  { id: 3, french: 'S\'il vous plaît', portuguese: 'Por favor', category: 'Politesse' },
+  { id: 4, french: 'Merci', portuguese: 'Obrigado', category: 'Politesse' },
+  { id: 5, french: 'Le café', portuguese: 'O café', category: 'Nourriture' }
+])
 </script>
 
 <template>
   <main class="container">
-    <h1>Lusitano 🐴</h1>
-    <p class="subtitle">Apprendre le portugais facilement</p>
+    <header class="header">
+      <h1>Lusitano 🐴</h1>
+      <p class="subtitle">Mon répertoire de vocabulaire portugais</p>
+    </header>
 
-    <div class="card" @click="toggleTranslation">
-      <span class="badge">Vocabulaire</span>
-      <h2 class="word">Le cheval</h2>
-      <p class="translation" :class="{ visible: isRevealed }">
-        {{ isRevealed ? 'O cavalo' : 'Cliquez pour révéler la traduction' }}
-      </p>
+    <div class="grid">
+      <FlashCard 
+        v-for="item in words" 
+        :key="item.id" 
+        :word="item" 
+      />
     </div>
   </main>
 </template>
@@ -28,57 +32,25 @@ function toggleTranslation() {
 <style scoped>
 .container {
   font-family: system-ui, -apple-system, sans-serif;
-  max-width: 500px;
+  max-width: 800px;
   margin: 2rem auto;
-  padding: 1rem;
+  padding: 0 1rem;
+}
+
+.header {
   text-align: center;
+  margin-bottom: 2.5rem;
 }
 
 .subtitle {
-  color: #666;
-  margin-bottom: 2rem;
+  color: #64748b;
+  margin-top: 0.5rem;
 }
 
-.card {
-  background: #ffffff;
-  border: 2px solid #e2e8f0;
-  border-radius: 12px;
-  padding: 2rem;
-  cursor: pointer;
-  box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
-  transition: transform 0.2s, box-shadow 0.2s;
-}
-
-.card:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
-}
-
-.badge {
-  background: #eff6ff;
-  color: #2563eb;
-  padding: 0.25rem 0.75rem;
-  border-radius: 9999px;
-  font-size: 0.875rem;
-  font-weight: 600;
-}
-
-.word {
-  font-size: 1.75rem;
-  color: #1e293b;
-  margin: 1rem 0 0.5rem 0;
-}
-
-.translation {
-  color: #94a3b8;
-  font-style: italic;
-  font-size: 1.1rem;
-  transition: color 0.3s;
-}
-
-.translation.visible {
-  color: #16a34a;
-  font-weight: bold;
-  font-style: normal;
+/* Grille réactive : 1 colonne sur mobile, 2 ou 3 sur écran plus grand */
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 1.5rem;
 }
 </style>
