@@ -74,6 +74,8 @@ const filteredWords = computed(() => {
 <template>
   <main class="container">
     <header class="header">
+      <!-- Ajout du logo -->
+      <img src="/logo.png" alt="Logo Lusitano" class="logo" />
       <h1>Lusitano 🐴</h1>
       <p class="subtitle">Mon répertoire de vocabulaire portugais</p>
     </header>
